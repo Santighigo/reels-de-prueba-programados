@@ -1,0 +1,28 @@
+name: Publicar reel de prueba
+on:
+  # La hora la maneja el reloj de la planilla (google/Codigo.gs)
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: "prueba = hace todo menos publicar"
+        type: choice
+        options: [prueba, publicar]
+        default: prueba
+permissions:
+  contents: write
+concurrency:
+  group: publicar
+  cancel-in-progress: false
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 publicar.py
+        env:
+          GH_TOKEN: ${{ github.token }}
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          IG_ID: ${{ secrets.IG_ID }}
+          PUENTE_URL: ${{ secrets.PUENTE_URL }}
+          MODO: ${{ inputs.modo }}
